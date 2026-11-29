@@ -1,258 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your Name – Developer</title>
-<meta name="description" content="Personal site and project portfolio of Your Name.">
-<meta property="og:title" content="Your Name – Developer">
-<meta property="og:description" content="Personal site and project portfolio of Your Name.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👋</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-
-<style>
-  /* ============ THEME: change these colors to restyle the whole site ============ */
-  :root {
-    --bg: #eef2f6;
-    --surface: #ffffff;
-    --ink: #14202b;
-    --muted: #55636f;
-    --line: #d3dce5;
-    --accent: #2f4bff;
-    --accent-ink: #ffffff;
-    --mark: #ffe066;
-    --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-    --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0f1720; --surface: #17222d; --ink: #e8eef4; --muted: #9aa9b6;
-      --line: #263543; --accent: #8fa0ff; --accent-ink: #0f1720; --mark: #5a4a00;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0f1720; --surface: #17222d; --ink: #e8eef4; --muted: #9aa9b6;
-    --line: #263543; --accent: #8fa0ff; --accent-ink: #0f1720; --mark: #5a4a00;
-  }
-  :root { color-scheme: light dark; }
-  :root[data-theme="light"] { color-scheme: light; }
-  :root[data-theme="dark"] { color-scheme: dark; }
-
-  /* ============ BASE ============ */
-  *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 400 1.0625rem/1.65 var(--body);
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-  a:hover { color: var(--accent); }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-  h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; }
-  p { margin: 0 0 1em; max-width: 62ch; }
-  .skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: .5rem 1rem; z-index: 10; }
-  .skip:focus { left: 0; }
-
-  /* ============ LAYOUT: sticky sidebar + content ============ */
-  .shell { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; min-height: 100vh; }
-  aside {
-    position: sticky; top: 0; height: 100vh; padding: 3rem 2.5rem;
-    display: flex; flex-direction: column; justify-content: space-between;
-    border-right: 1px solid var(--line);
-  }
-  .name { font-size: clamp(3rem, 5.5vw, 5rem); font-weight: 800; letter-spacing: -.035em; }
-  .name span { display: block; }
-  .tagline { margin-top: 1.25rem; color: var(--muted); font-size: 1.125rem; }
-  nav ul { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: .35rem; }
-  nav a { text-decoration: none; font-weight: 500; padding: .15rem 0; display: inline-block; }
-  nav a[aria-current="true"] { background: linear-gradient(transparent 55%, var(--mark) 55%); }
-  .side-foot { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: .95rem; }
-  .side-foot a { font-weight: 500; }
-  #theme-toggle {
-    font: inherit; color: var(--ink); background: none; border: 1px solid var(--line);
-    border-radius: 999px; padding: .25rem .8rem; cursor: pointer;
-  }
-  #theme-toggle:hover { border-color: var(--accent); }
-
-  main { padding: 3rem clamp(1.5rem, 6vw, 5rem) 5rem; max-width: 60rem; }
-  section { padding: 3rem 0; border-bottom: 1px solid var(--line); }
-  section:first-child { padding-top: 0; }
-  section:last-child { border-bottom: 0; }
-  section h2 { font-size: clamp(1.75rem, 3vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 1.5rem; }
-
-  /* ============ ABOUT ============ */
-  .lede { font-size: 1.35rem; line-height: 1.45; color: var(--ink); }
-  .skills { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; margin: 1.5rem 0 0; }
-  .skills li { background: var(--surface); border: 1px solid var(--line); padding: .25rem .8rem; border-radius: 999px; font-size: .95rem; }
-
-  /* ============ PROJECTS (rows, auto-filled from GitHub) ============ */
-  .repos { list-style: none; margin: 0; padding: 0; }
-  .repo { border-top: 1px solid var(--line); }
-  .repo:last-child { border-bottom: 1px solid var(--line); }
-  .repo a {
-    display: grid; grid-template-columns: 1fr auto; gap: .25rem 1.5rem; padding: 1.25rem .5rem;
-    text-decoration: none; transition: background .15s;
-  }
-  .repo a:hover { background: var(--surface); color: inherit; }
-  .repo h3 { font-size: 1.35rem; font-weight: 500; }
-  .repo p { grid-column: 1; margin: 0; color: var(--muted); font-size: 1rem; }
-  .repo .meta { grid-row: 1; grid-column: 2; color: var(--muted); font-size: .9rem; text-align: right; white-space: nowrap; }
-  .status { color: var(--muted); }
-
-  /* ============ CONTACT ============ */
-  .contact-link {
-    display: inline-block; background: var(--accent); color: var(--accent-ink);
-    padding: .8rem 1.5rem; border-radius: 6px; font-weight: 600; text-decoration: none;
-  }
-  .contact-link:hover { color: var(--accent-ink); filter: brightness(1.1); }
-
-  /* ============ MOBILE ============ */
-  @media (max-width: 860px) {
-    .shell { display: block; }
-    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 2rem 1.5rem; gap: 1.5rem; }
-    nav ul { grid-auto-flow: column; justify-content: start; gap: 1.25rem; margin-top: 1.5rem; }
-    .side-foot { margin-top: 1.5rem; }
-    main { padding-top: 2rem; }
-    .repo a { grid-template-columns: 1fr; }
-    .repo .meta { grid-row: auto; grid-column: 1; text-align: left; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    * { transition: none !important; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facial Recognition: Convenience or Control? | Home</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-<a class="skip" href="#about">Skip to content</a>
-
-<div class="shell">
-  <aside>
-    <div>
-      <h1 class="name"><span>Your</span><span>Name</span></h1>
-      <p class="tagline">Software developer building small, useful tools for the web.</p>
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="#about">About</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
-    </div>
-    <div class="side-foot">
-      <a id="gh-link" href="https://github.com/">GitHub</a>
-      <a href="mailto:you@example.com">Email</a>
-      <button id="theme-toggle" type="button" aria-label="Toggle light and dark theme">Theme</button>
-    </div>
-  </aside>
+  <nav>
+    <a href="index.html" class="active">🏠 Home</a>
+    <a href="what-is.html">🔍 What Is Facial Recognition</a>
+    <a href="uses.html">🏢 Real-World Uses</a>
+    <a href="risks.html">⚠️ Why It's a Big Deal</a>
+    <a href="worth-it.html">❓ Is It Worth It?</a>
+    <a href="conclusion.html">✅ Conclusion</a>
+  </nav>
 
   <main>
-    <!-- ABOUT: replace this copy with your own -->
-    <section id="about">
-      <h2>About</h2>
-      <p class="lede">I’m a developer who enjoys turning messy problems into simple software. Right now I’m working on open-source tools and learning more about system design.</p>
-      <p>Add a few sentences here about what you work on, what you’ve built, and what you’re looking for, whether that’s a job, collaborators, or just conversation.</p>
-      <ul class="skills" aria-label="Skills">
-        <li>JavaScript</li>
-        <li>Python</li>
-        <li>HTML &amp; CSS</li>
-        <li>Git</li>
-        <li>Linux</li>
-      </ul>
-    </section>
+    <h1>Facial Recognition: Convenience or Control?</h1>
 
-    <!-- PROJECTS: filled automatically from your public GitHub repos (see CONFIG below) -->
-    <section id="projects">
-      <h2>Projects</h2>
-      <p id="repo-status" class="status">Loading projects…</p>
-      <ul id="repos" class="repos"></ul>
-    </section>
+    <img class="hero" src="images/home.jpg" alt="A face being scanned by a camera"
+         onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/home.jpg</div>'">
 
-    <!-- CONTACT -->
-    <section id="contact">
-      <h2>Contact</h2>
-      <p>Have a question or want to work together? Send me an email and I’ll reply within a few days.</p>
-      <a class="contact-link" href="mailto:you@example.com">Email me</a>
-    </section>
+    <p>Every day, cameras around us are getting better at one thing: knowing who we are. Your phone
+    unlocks when it sees you. Social media apps suggest who is in your photos. Some airports let you
+    board a plane without showing a boarding pass. All of this runs on <strong>facial recognition
+    technology</strong>.</p>
+
+    <p>On this site, we explain how facial recognition works, where it is being used today, what can
+    go wrong, and how different groups of people feel about it. Our goal is to help you decide for
+    yourself: is this technology making life easier, or is it giving too much power to whoever owns
+    the cameras?</p>
+
+    <div class="callout">
+      <strong>Our question:</strong> Should facial recognition be used freely, limited by strict
+      rules, or banned in certain places?
+    </div>
+
+    <p><strong>Created by:</strong> [Your name(s)] &middot; IT 304: IT in the Global Economy &middot; George Mason University &middot; Fall 2026</p>
+
+    <a class="next" href="what-is.html">Start here →</a>
   </main>
-</div>
 
-<script>
-  /* ============ CONFIG: edit these values ============ */
-  const CONFIG = {
-    githubUsername: "octocat",   // your GitHub username
-    maxRepos: 6,                 // how many projects to show
-    hideForks: true,
-    // Used if the GitHub API is unavailable or rate-limited:
-    fallbackProjects: [
-      { name: "project-one", description: "A short description of what this project does.", html_url: "#", language: "JavaScript", stargazers_count: 0 },
-      { name: "project-two", description: "Another project worth showing off.", html_url: "#", language: "Python", stargazers_count: 0 }
-    ]
-  };
-
-  /* ============ Projects ============ */
-  const list = document.getElementById("repos");
-  const status = document.getElementById("repo-status");
-  document.getElementById("gh-link").href = "https://github.com/" + CONFIG.githubUsername;
-
-  function renderRepos(repos) {
-    list.textContent = "";
-    repos.forEach(r => {
-      const li = document.createElement("li"); li.className = "repo";
-      const a = document.createElement("a"); a.href = r.html_url;
-      const h = document.createElement("h3"); h.textContent = r.name;
-      const meta = document.createElement("span"); meta.className = "meta";
-      meta.textContent = [r.language, r.stargazers_count ? "★ " + r.stargazers_count : ""].filter(Boolean).join("  ");
-      const p = document.createElement("p"); p.textContent = r.description || "No description yet.";
-      a.append(h, meta, p); li.append(a); list.append(li);
-    });
-  }
-
-  async function loadRepos() {
-    try {
-      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(CONFIG.githubUsername)}/repos?sort=updated&per_page=100`);
-      if (!res.ok) throw new Error(res.status);
-      let repos = await res.json();
-      if (CONFIG.hideForks) repos = repos.filter(r => !r.fork);
-      // Skip the profile repo (username/username) and the site repo itself
-      repos = repos.filter(r => r.name.toLowerCase() !== CONFIG.githubUsername.toLowerCase()
-                             && r.name.toLowerCase() !== (CONFIG.githubUsername + ".github.io").toLowerCase());
-      repos.sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at));
-      repos = repos.slice(0, CONFIG.maxRepos);
-      if (!repos.length) throw new Error("empty");
-      status.remove();
-      renderRepos(repos);
-    } catch (e) {
-      status.textContent = "Couldn’t load live repositories, so these are example projects.";
-      renderRepos(CONFIG.fallbackProjects);
-    }
-  }
-  loadRepos();
-
-  /* ============ Theme toggle ============ */
-  const root = document.documentElement;
-  try { const saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
-  document.getElementById("theme-toggle").addEventListener("click", () => {
-    const isDark = root.dataset.theme
-      ? root.dataset.theme === "dark"
-      : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = isDark ? "light" : "dark";
-    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-  });
-
-  /* ============ Highlight current section in nav ============ */
-  const links = [...document.querySelectorAll("nav a")];
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) {
-        links.forEach(l => l.setAttribute("aria-current", String(l.getAttribute("href") === "#" + en.target.id)));
-      }
-    });
-  }, { rootMargin: "-40% 0px -55% 0px" });
-  document.querySelectorAll("main section").forEach(s => io.observe(s));
-</script>
+  <footer>IT 304 Final Project &middot; Fall 2026</footer>
 </body>
 </html>
