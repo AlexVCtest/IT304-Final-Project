@@ -1,47 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Facial Recognition: Convenience or Control? | Home</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facial Recognition: Convenience or Control?</title>
+<meta name="description" content="IT 304 final project: how facial recognition works, where it is used, what can go wrong, and whether it is worth it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🙂</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #eef2f6; --surface: #ffffff; --ink: #14202b; --muted: #55636f;
+    --line: #d3dce5; --accent: #2f4bff; --accent-ink: #ffffff; --mark: #ffe066;
+    --callout: #fff6d6;
+    --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1720; --surface: #17222d; --ink: #e8eef4; --muted: #9aa9b6;
+      --line: #263543; --accent: #8fa0ff; --accent-ink: #0f1720; --mark: #5a4a00; --callout: #2a2610;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1720; --surface: #17222d; --ink: #e8eef4; --muted: #9aa9b6;
+    --line: #263543; --accent: #8fa0ff; --accent-ink: #0f1720; --mark: #5a4a00; --callout: #2a2610;
+  }
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.65 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; }
+  p, ol, ul { max-width: 64ch; }
+  p { margin: 0 0 1em; }
+  li { margin-bottom: .5em; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: .5rem 1rem; z-index: 10; }
+  .skip:focus { left: 0; }
+
+  /* Layout */
+  .shell { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--line); }
+  .title { font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 800; letter-spacing: -.03em; }
+  .tagline { margin-top: 1rem; color: var(--muted); }
+  nav ul { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: .2rem; }
+  nav li { margin: 0; }
+  nav a { text-decoration: none; font-weight: 500; display: inline-block; padding: .1rem 0; }
+  nav a[aria-current="true"] { background: linear-gradient(transparent 55%, var(--mark) 55%); }
+  .side-foot { color: var(--muted); font-size: .9rem; }
+  #theme-toggle { font: inherit; font-size: .9rem; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: .25rem .8rem; cursor: pointer; margin-top: .75rem; }
+  #theme-toggle:hover { border-color: var(--accent); }
+
+  main { padding: 3rem clamp(1.5rem, 6vw, 5rem) 3rem; max-width: 60rem; }
+  section { padding: 3rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 0; }
+  section:first-child { padding-top: 0; }
+  section:last-of-type { border-bottom: 0; }
+  section h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 1.25rem; }
+  section h3 { font-size: 1.3rem; font-weight: 500; margin: 1.75rem 0 .5rem; }
+  .lede { font-size: 1.3rem; line-height: 1.5; }
+
+  /* Pictures: shows a gray box until you add the file in /images */
+  .hero { width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; display: block; margin: 0 0 1.5rem; }
+  .placeholder { width: 100%; height: 220px; border-radius: 8px; margin: 0 0 1.5rem; background: var(--surface); border: 1px dashed var(--line); color: var(--muted); display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem; font-size: .95rem; }
+
+  .callout { background: var(--callout); border-left: 5px solid var(--mark); padding: .9rem 1.2rem; border-radius: 0 6px 6px 0; margin: 1.5rem 0; max-width: 64ch; }
+  .callout p { margin: 0; }
+
+  .views { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.5rem; margin: 1.25rem 0 2rem; }
+  .view { border-top: 3px solid var(--accent); padding-top: .75rem; }
+  .view h3 { margin: 0 0 .4rem; }
+  .view p { font-size: 1rem; color: var(--muted); }
+
+  .sources { font-size: .95rem; color: var(--muted); }
+  footer { color: var(--muted); font-size: .9rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .shell { display: block; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 2rem 1.5rem; gap: 1.25rem; }
+    nav ul { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .4rem 1rem; }
+    main { padding-top: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
 </head>
+
 <body>
-  <nav>
-    <a href="index.html" class="active">🏠 Home</a>
-    <a href="what-is.html">🔍 What Is Facial Recognition</a>
-    <a href="uses.html">🏢 Real-World Uses</a>
-    <a href="risks.html">⚠️ Why It's a Big Deal</a>
-    <a href="worth-it.html">❓ Is It Worth It?</a>
-    <a href="conclusion.html">✅ Conclusion</a>
-  </nav>
+<a class="skip" href="#home">Skip to content</a>
+
+<div class="shell">
+  <aside>
+    <div>
+      <h1 class="title">Facial Recognition: Convenience or Control?</h1>
+      <p class="tagline">IT 304: IT in the Global Economy</p>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#what-is">What is facial recognition</a></li>
+          <li><a href="#uses">Real-world uses</a></li>
+          <li><a href="#risks">Why it’s a big deal</a></li>
+          <li><a href="#worth-it">Is it worth it?</a></li>
+          <li><a href="#conclusion">Conclusion</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="side-foot">
+      George Mason University · Fall 2026
+      <br><button id="theme-toggle" type="button" aria-label="Toggle light and dark theme">Theme</button>
+    </div>
+  </aside>
 
   <main>
-    <h1>Facial Recognition: Convenience or Control?</h1>
+    <!-- HOME -->
+    <section id="home">
+      <img class="hero" src="images/home.jpg" alt="A face being scanned by a camera"
+           onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/home.jpg</div>'">
+      <p class="lede">Every day, cameras around us are getting better at one thing: knowing who we are. Your phone unlocks when it sees you. Social media apps suggest who is in your photos. Some airports let you board a plane without showing a boarding pass. All of this runs on <strong>facial recognition technology</strong>.</p>
+      <p>On this site, we explain how facial recognition works, where it is being used today, what can go wrong, and how different groups of people feel about it. Our goal is to help you decide for yourself: is this technology making life easier, or is it giving too much power to whoever owns the cameras?</p>
+      <div class="callout"><p><strong>Our question:</strong> Should facial recognition be used freely, limited by strict rules, or banned in certain places?</p></div>
+      <p><strong>Created by:</strong> [Your name(s)]</p>
+    </section>
 
-    <img class="hero" src="images/home.jpg" alt="A face being scanned by a camera"
-         onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/home.jpg</div>'">
+    <!-- WHAT IS -->
+    <section id="what-is">
+      <h2>What Is Facial Recognition &amp; Why We Picked It</h2>
+      <img class="hero" src="images/what-is.jpg" alt="Person unlocking a phone with their face"
+           onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/what-is.jpg</div>'">
+      <p>Facial recognition is a type of artificial intelligence that identifies or confirms a person by looking at their face. It works in a few basic steps:</p>
+      <ol>
+        <li><strong>Detect:</strong> The camera finds a face in a photo or video.</li>
+        <li><strong>Measure:</strong> The software maps features like the space between the eyes, the shape of the cheekbones, and the outline of the jaw.</li>
+        <li><strong>Convert:</strong> Those measurements are turned into a string of numbers, sometimes called a “faceprint.”</li>
+        <li><strong>Compare:</strong> The faceprint is checked against a database of other faces to find a match.</li>
+      </ol>
 
-    <p>Every day, cameras around us are getting better at one thing: knowing who we are. Your phone
-    unlocks when it sees you. Social media apps suggest who is in your photos. Some airports let you
-    board a plane without showing a boarding pass. All of this runs on <strong>facial recognition
-    technology</strong>.</p>
+      <h3>Two ways it is used</h3>
+      <p><strong>One-to-one (verification):</strong> “Are you who you say you are?” Unlocking your phone is an example. Your face is only compared to the one face you saved.</p>
+      <p><strong>One-to-many (identification):</strong> “Who is this person?” A face from a camera is compared to thousands or even millions of faces in a database. This is the type that raises the most concerns.</p>
 
-    <p>On this site, we explain how facial recognition works, where it is being used today, what can
-    go wrong, and how different groups of people feel about it. Our goal is to help you decide for
-    yourself: is this technology making life easier, or is it giving too much power to whoever owns
-    the cameras?</p>
+      <h3>Why we picked this topic</h3>
+      <p>Most of us use facial recognition without thinking about it. But the same technology that unlocks a phone can also be used to track people in stores, at protests, or on city streets. We picked this topic because it sits right where technology, business, government, and ethics meet, which is what this class is all about.</p>
+    </section>
 
-    <div class="callout">
-      <strong>Our question:</strong> Should facial recognition be used freely, limited by strict
-      rules, or banned in certain places?
-    </div>
+    <!-- USES -->
+    <section id="uses">
+      <h2>Real-World Uses (The Good and the Bad)</h2>
+      <img class="hero" src="images/uses.jpg" alt="Security camera in a public place"
+           onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/uses.jpg</div>'">
 
-    <p><strong>Created by:</strong> [Your name(s)] &middot; IT 304: IT in the Global Economy &middot; George Mason University &middot; Fall 2026</p>
+      <h3>📱 Phones and personal devices</h3>
+      <p>Features like Apple’s Face ID let you unlock your phone or pay for things with a glance. The face data is stored on the device, and you choose to turn it on.</p>
 
-    <a class="next" href="what-is.html">Start here →</a>
+      <h3>✈️ Airports and travel</h3>
+      <p>The TSA and some airlines use face matching to check IDs and board passengers faster. In the U.S., travelers are generally allowed to opt out, but many people don’t know that option exists.</p>
+
+      <h3>🚓 Police and law enforcement</h3>
+      <p>Police departments use facial recognition to compare images from security cameras with mugshot or driver’s license databases. It has helped identify suspects, but it has also led to serious mistakes. In 2020, <strong>Robert Williams</strong>, a Black man in Detroit, was arrested in front of his family after the software wrongly matched him to a shoplifting video. He was later cleared, and his case became a well-known example of what can go wrong.</p>
+
+      <h3>🛒 Stores</h3>
+      <p>Some retailers have used facial recognition to spot people they suspect of shoplifting. In 2023, the Federal Trade Commission banned <strong>Rite Aid</strong> from using the technology for five years after finding that its system falsely flagged customers, often women and people of color, as shoplifters.</p>
+
+      <h3>🌐 Companies that collect faces from the internet</h3>
+      <p><strong>Clearview AI</strong> built a huge face database by collecting billions of photos from public websites and social media, without asking the people in them. It then sold searches to police agencies. This led to lawsuits and fines in several countries, and raised a big question: if your photo is public, is your face fair game?</p>
+    </section>
+
+    <!-- RISKS -->
+    <section id="risks">
+      <h2>Why It’s a Big Deal: The Risks</h2>
+      <img class="hero" src="images/risks.jpg" alt="Crowd of people in a public space"
+           onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/risks.jpg</div>'">
+
+      <h3>1. Bias and wrong matches</h3>
+      <p>Facial recognition is not equally accurate for everyone. The 2018 <em>Gender Shades</em> study by Joy Buolamwini and Timnit Gebru found that commercial systems made far more mistakes on darker-skinned women than on lighter-skinned men. A 2019 study by the U.S. National Institute of Standards and Technology (NIST) also found higher false-match rates for some demographic groups. When the system is used by police, a wrong match can mean a wrongful arrest.</p>
+
+      <h3>2. Privacy and consent</h3>
+      <p>You can change a password, but you can’t change your face. Many people are scanned without ever knowing it, and their faceprints can be stored, shared, or sold. Very few places require companies to ask permission first. One exception is Illinois, whose Biometric Information Privacy Act (BIPA) requires consent before a company collects your face data.</p>
+
+      <h3>3. Mass surveillance</h3>
+      <p>When cameras with facial recognition cover a whole city, it becomes possible to track where people go, who they meet, and whether they attend protests or religious services. Some governments already use it this way. Even if a government means well today, the system could be misused later.</p>
+
+      <h3>4. The “chilling effect”</h3>
+      <p>If people know they are always being watched, they may stop speaking up, protesting, or going certain places, even when they are doing nothing wrong. That can weaken free speech and democracy.</p>
+
+      <div class="callout"><p><strong>Global economy connection:</strong> Facial recognition is a worldwide industry. Rules in one country (like the EU’s AI Act) affect how global companies build and sell their products everywhere.</p></div>
+    </section>
+
+    <!-- WORTH IT -->
+    <section id="worth-it">
+      <h2>Is It Worth It? Different Points of View</h2>
+      <img class="hero" src="images/worth-it.jpg" alt="Person thinking while holding a phone"
+           onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/worth-it.jpg</div>'">
+      <p>People disagree a lot about facial recognition. Here are three of the main viewpoints:</p>
+      <div class="views">
+        <div class="view">
+          <h3>👮 Supporters</h3>
+          <p>Law enforcement and many businesses say it helps find missing people, catch criminals, and make security faster. They see it as a tool, like fingerprints or DNA, that just needs to be used carefully.</p>
+        </div>
+        <div class="view">
+          <h3>✊ Critics</h3>
+          <p>Civil rights groups like the ACLU argue it is too biased and too easy to abuse. Several U.S. cities, including San Francisco, have banned their own city agencies from using it.</p>
+        </div>
+        <div class="view">
+          <h3>⚖️ The middle ground</h3>
+          <p>Many ethicists and lawmakers say: keep it, but with strong rules, such as requiring a warrant, testing for bias, telling people when it’s used, and never using a match as the only reason to arrest someone.</p>
+        </div>
+      </div>
+
+      <h3>Connecting to ethical principles</h3>
+      <p>From this class’s ethics readings, the <strong>ACM Code of Ethics</strong> says computing professionals should avoid harm, be fair, and respect privacy. Facial recognition tests all three. A system that works well for some people but poorly for others is not fair, and a system that scans people without consent does not respect their privacy.</p>
+
+      <h3>Our opinion</h3>
+      <p>[Write your own opinion here. For example: Do you think the benefits outweigh the risks? Where would you draw the line?]</p>
+    </section>
+
+    <!-- CONCLUSION -->
+    <section id="conclusion">
+      <h2>Conclusion</h2>
+      <img class="hero" src="images/conclusion.jpg" alt="Digital face outline made of lines and dots"
+           onerror="this.outerHTML='<div class=placeholder>Add your picture here: save it as images/conclusion.jpg</div>'">
+      <p>Facial recognition is one of the most powerful technologies of our time. It can make everyday life faster and more convenient, and it can help solve crimes. But it can also make mistakes that fall hardest on certain groups, collect our most personal data without asking, and make constant surveillance possible.</p>
+
+      <h3>What we learned</h3>
+      <ul>
+        <li>The technology is already everywhere: phones, airports, stores, and police departments.</li>
+        <li>It is not equally accurate for everyone, and mistakes have led to real wrongful arrests.</li>
+        <li>Laws are still catching up, and the rules are very different from place to place.</li>
+      </ul>
+
+      <h3>What can be done</h3>
+      <ul>
+        <li>Require clear consent before collecting anyone’s face data.</li>
+        <li>Test systems for bias before they are used, and make the results public.</li>
+        <li>Never allow a face match alone to be the reason for an arrest.</li>
+        <li>Let people know when and where facial recognition is being used.</li>
+      </ul>
+
+      <div class="callout"><p><strong>Final thought:</strong> The question is not just “Can we recognize every face?” but “Should we?” The answer depends on the rules we choose to set.</p></div>
+
+      <h3>Sources</h3>
+      <ul class="sources">
+        <li>Buolamwini, J., &amp; Gebru, T. (2018). <em>Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification.</em> Proceedings of Machine Learning Research.</li>
+        <li>NIST (2019). <em>Face Recognition Vendor Test (FRVT) Part 3: Demographic Effects</em> (NISTIR 8280).</li>
+        <li>Federal Trade Commission (2023). Rite Aid banned from using AI facial recognition.</li>
+        <li>ACLU. Robert Williams wrongful arrest case, Detroit.</li>
+        <li>ACM Code of Ethics and Professional Conduct.</li>
+        <li>[Add any other sources you used, with links.]</li>
+      </ul>
+    </section>
+
+    <footer>IT 304 Final Project · Fall 2026</footer>
   </main>
+</div>
 
-  <footer>IT 304 Final Project &middot; Fall 2026</footer>
+<script>
+  /* Theme toggle */
+  const root = document.documentElement;
+  try { const saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const isDark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = isDark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  });
+
+  /* Highlight the current section in the menu */
+  const links = [...document.querySelectorAll("nav a")];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) links.forEach(l => l.setAttribute("aria-current", String(l.getAttribute("href") === "#" + en.target.id)));
+    });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  document.querySelectorAll("main section").forEach(s => io.observe(s));
+</script>
 </body>
 </html>
